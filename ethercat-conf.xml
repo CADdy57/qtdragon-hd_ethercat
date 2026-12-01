@@ -1,0 +1,153 @@
+<masters>
+  <master idx="0" appTimePeriod="1000000" refClockSyncCycles="1">
+
+    <!-- POS 0: Beckhoff EK1100 Koppler -->
+    <slave idx="0" type="EK1100" name="Koppler"/>
+    
+    <!-- POS 1: Beckhoff EL1012 (2 digitale EingÃ¤nge 10 ÂµS) -->
+    <slave idx="1" type="EL1012" name="ProbeEing_2Ch"/>
+    
+    <!-- POS 2: Beckhoff EL1018 (8 digitale EingÃ¤nge 10 ÂµS) -->
+    <slave idx="2" type="EL1018" name="DigiEing1_8Ch"/>
+
+    <!-- POS 3: Beckhoff EL2008 (8 digitale AusgÃ¤nge) -->
+    <slave idx="3" type="EL2008" name="DigiAusg1_8Ch"/>
+
+    <!-- POS 4: Beckhoff EL1018 (8 digitale EingÃ¤nge 10 ÂµS) -->
+    <slave idx="4" type="EL1018" name="HomeFaultEing_8Ch"/>
+
+
+    <!-- ============================================================= -->
+    <!-- SERVOTREIBER 1: X-Achse (Position 5)                          -->
+    <!-- ============================================================= -->
+    <!-- StepperOnline A6, which is an OEM version of Inovance SV660N -->
+    <slave idx="5" type="generic" vid="00400000" pid="00000715" configPdos="true" name="achse_x">
+        <dcConf assignActivate="300" sync0Cycle="*1" sync0Shift="25000" />
+        <watchdog divider="2498" intervals="1000" />
+
+        <!-- Einmalige Konfiguration beim Bus-Start (SDOs) -->
+        <sdoConfig idx="607C" subIdx="00"><sdoDataRaw data="00 00 00 00"/></sdoConfig> <!-- Home Offset = 0 -->
+        <sdoConfig idx="6098" subIdx="00"><sdoDataRaw data="13"/></sdoConfig>          <!-- Homing Method: z.B. 19 (0x13) = Home-Switch -->
+        <sdoConfig idx="6099" subIdx="01"><sdoDataRaw data="A0 86 01 00"/></sdoConfig> <!-- Search Velocity (100.000 Counts/s) -->
+        <sdoConfig idx="6099" subIdx="02"><sdoDataRaw data="10 27 00 00"/></sdoConfig> <!-- Latch Velocity (10.000 Counts/s) -->
+        <sdoConfig idx="609A" subIdx="00"><sdoDataRaw data="40 42 0F 00"/></sdoConfig> <!-- Homing Acceleration (1.000.000 Counts/s²) -->
+
+        <!-- Mailbox SyncManager (für configPdos="true" erforderlich) -->
+        <syncManager idx="0" dir="out"></syncManager>
+        <syncManager idx="1" dir="in"></syncManager>
+
+        <!-- Zyklische Ausgangsdaten (Master -> Antrieb, max. 8 Einträge) -->
+        <syncManager idx="2" dir="out">
+          <pdo idx="1600">
+            <pdoEntry idx="6040" subIdx="00" bitLen="16" halPin="control-word" halType="u32" />
+            <pdoEntry idx="6060" subIdx="00" bitLen="8" halPin="control-mode" halType="s32" />
+            <pdoEntry idx="607A" subIdx="00" bitLen="32" halPin="target-position" halType="s32" />
+            <pdoEntry idx="60FF" subIdx="00" bitLen="32" halPin="target-velocity" halType="s32" />
+          </pdo>
+        </syncManager>
+
+        <!-- Zyklische Eingangsdaten (Antrieb -> Master, max. 8 Einträge) -->
+        <syncManager idx="3" dir="in">
+          <pdo idx="1A00">
+            <pdoEntry idx="6041" subIdx="00" bitLen="16" halPin="status-word" halType="u32" />
+            <pdoEntry idx="6061" subIdx="00" bitLen="8" halPin="mode-display" halType="s32" />
+            <pdoEntry idx="6064" subIdx="00" bitLen="32" halPin="actual-position" halType="s32" />
+            <pdoEntry idx="606C" subIdx="00" bitLen="32" halPin="actual-velocity" halType="s32" />
+            <pdoEntry idx="6077" subIdx="00" bitLen="16" halPin="actual-torque" halType="s32" />
+            <pdoEntry idx="60B9" subIdx="00" bitLen="16" halPin="touch-probe" halType="u32" />
+            <pdoEntry idx="60BA" subIdx="00" bitLen="32" halPin="touch-probe-pos" halType="s32" />
+            <pdoEntry idx="60FD" subIdx="00" bitLen="32" halPin="digital-inputs" halType="u32" />
+          </pdo>
+        </syncManager>
+      </slave>
+
+    <!-- ============================================================= -->
+    <!-- SERVOTREIBER 2: Y-Achse (Position 6)                          -->
+    <!-- ============================================================= -->
+    <slave idx="6" type="generic" vid="00400000" pid="00000715" configPdos="true" name="achse_x">
+        <dcConf assignActivate="300" sync0Cycle="*1" sync0Shift="25000" />
+        <watchdog divider="2498" intervals="1000" />
+
+        <!-- Einmalige Konfiguration beim Bus-Start (SDOs) -->
+        <sdoConfig idx="607C" subIdx="00"><sdoDataRaw data="00 00 00 00"/></sdoConfig> <!-- Home Offset = 0 -->
+        <sdoConfig idx="6098" subIdx="00"><sdoDataRaw data="13"/></sdoConfig>          <!-- Homing Method: z.B. 19 (0x13) = Home-Switch -->
+        <sdoConfig idx="6099" subIdx="01"><sdoDataRaw data="A0 86 01 00"/></sdoConfig> <!-- Search Velocity (100.000 Counts/s) -->
+        <sdoConfig idx="6099" subIdx="02"><sdoDataRaw data="10 27 00 00"/></sdoConfig> <!-- Latch Velocity (10.000 Counts/s) -->
+        <sdoConfig idx="609A" subIdx="00"><sdoDataRaw data="40 42 0F 00"/></sdoConfig> <!-- Homing Acceleration (1.000.000 Counts/s²) -->
+
+        <!-- Mailbox SyncManager (für configPdos="true" erforderlich) -->
+        <syncManager idx="0" dir="out"></syncManager>
+        <syncManager idx="1" dir="in"></syncManager>
+
+        <!-- Zyklische Ausgangsdaten (Master -> Antrieb, max. 8 Einträge) -->
+        <syncManager idx="2" dir="out">
+          <pdo idx="1600">
+            <pdoEntry idx="6040" subIdx="00" bitLen="16" halPin="control-word" halType="u32" />
+            <pdoEntry idx="6060" subIdx="00" bitLen="8" halPin="control-mode" halType="s32" />
+            <pdoEntry idx="607A" subIdx="00" bitLen="32" halPin="target-position" halType="s32" />
+            <pdoEntry idx="60FF" subIdx="00" bitLen="32" halPin="target-velocity" halType="s32" />
+          </pdo>
+        </syncManager>
+
+        <!-- Zyklische Eingangsdaten (Antrieb -> Master, max. 8 Einträge) -->
+        <syncManager idx="3" dir="in">
+          <pdo idx="1A00">
+            <pdoEntry idx="6041" subIdx="00" bitLen="16" halPin="status-word" halType="u32" />
+            <pdoEntry idx="6061" subIdx="00" bitLen="8" halPin="mode-display" halType="s32" />
+            <pdoEntry idx="6064" subIdx="00" bitLen="32" halPin="actual-position" halType="s32" />
+            <pdoEntry idx="606C" subIdx="00" bitLen="32" halPin="actual-velocity" halType="s32" />
+            <pdoEntry idx="6077" subIdx="00" bitLen="16" halPin="actual-torque" halType="s32" />
+            <pdoEntry idx="60B9" subIdx="00" bitLen="16" halPin="touch-probe" halType="u32" />
+            <pdoEntry idx="60BA" subIdx="00" bitLen="32" halPin="touch-probe-pos" halType="s32" />
+            <pdoEntry idx="60FD" subIdx="00" bitLen="32" halPin="digital-inputs" halType="u32" />
+          </pdo>
+        </syncManager>
+      </slave>
+
+    <!-- ============================================================= -->
+    <!-- SERVOTREIBER 3: Z-Achse (Position 7)                          -->
+    <!-- ============================================================= -->
+    <slave idx="7" type="generic" vid="00400000" pid="00000715" configPdos="true" name="achse_x">
+        <dcConf assignActivate="300" sync0Cycle="*1" sync0Shift="25000" />
+        <watchdog divider="2498" intervals="1000" />
+
+        <!-- Einmalige Konfiguration beim Bus-Start (SDOs) -->
+        <sdoConfig idx="607C" subIdx="00"><sdoDataRaw data="00 00 00 00"/></sdoConfig> <!-- Home Offset = 0 -->
+        <sdoConfig idx="6098" subIdx="00"><sdoDataRaw data="13"/></sdoConfig>          <!-- Homing Method: z.B. 19 (0x13) = Home-Switch -->
+        <sdoConfig idx="6099" subIdx="01"><sdoDataRaw data="A0 86 01 00"/></sdoConfig> <!-- Search Velocity (100.000 Counts/s) -->
+        <sdoConfig idx="6099" subIdx="02"><sdoDataRaw data="10 27 00 00"/></sdoConfig> <!-- Latch Velocity (10.000 Counts/s) -->
+        <sdoConfig idx="609A" subIdx="00"><sdoDataRaw data="40 42 0F 00"/></sdoConfig> <!-- Homing Acceleration (1.000.000 Counts/s²) -->
+
+        <!-- Mailbox SyncManager (für configPdos="true" erforderlich) -->
+        <syncManager idx="0" dir="out"></syncManager>
+        <syncManager idx="1" dir="in"></syncManager>
+
+        <!-- Zyklische Ausgangsdaten (Master -> Antrieb, max. 8 Einträge) -->
+        <syncManager idx="2" dir="out">
+          <pdo idx="1600">
+            <pdoEntry idx="6040" subIdx="00" bitLen="16" halPin="control-word" halType="u32" />
+            <pdoEntry idx="6060" subIdx="00" bitLen="8" halPin="control-mode" halType="s32" />
+            <pdoEntry idx="607A" subIdx="00" bitLen="32" halPin="target-position" halType="s32" />
+            <pdoEntry idx="60FF" subIdx="00" bitLen="32" halPin="target-velocity" halType="s32" />
+          </pdo>
+        </syncManager>
+
+        <!-- Zyklische Eingangsdaten (Antrieb -> Master, max. 8 Einträge) -->
+        <syncManager idx="3" dir="in">
+          <pdo idx="1A00">
+            <pdoEntry idx="6041" subIdx="00" bitLen="16" halPin="status-word" halType="u32" />
+            <pdoEntry idx="6061" subIdx="00" bitLen="8" halPin="mode-display" halType="s32" />
+            <pdoEntry idx="6064" subIdx="00" bitLen="32" halPin="actual-position" halType="s32" />
+            <pdoEntry idx="606C" subIdx="00" bitLen="32" halPin="actual-velocity" halType="s32" />
+            <pdoEntry idx="6077" subIdx="00" bitLen="16" halPin="actual-torque" halType="s32" />
+            <pdoEntry idx="60B9" subIdx="00" bitLen="16" halPin="touch-probe" halType="u32" />
+            <pdoEntry idx="60BA" subIdx="00" bitLen="32" halPin="touch-probe-pos" halType="s32" />
+            <pdoEntry idx="60FD" subIdx="00" bitLen="32" halPin="digital-inputs" halType="u32" />
+          </pdo>
+        </syncManager>
+      </slave>
+
+
+   </master>
+</masters>
+

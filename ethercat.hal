@@ -1,0 +1,73 @@
+# =================================================================
+# 1. TREIBER & MASTER LADEN
+# =================================================================
+loadusr -W lcec_conf ethercat-conf.xml
+loadrt lcec
+loadrt cia402 count=3
+
+# Multiplikationsmodule für die 3 Achsen laden (Konfliktfrei!)
+loadrt mult2 count=3
+
+# =================================================================
+# 2. X-ACHSE (Treiber an Position 4 / Name: Achse_X -> cia402.0)
+# =================================================================
+net x-statusword-in        lcec.0.Achse_X.statusword            => cia402.0.statusword
+net x-actualposition-in    lcec.0.Achse_X.position-actual       => cia402.0.drv-actual-position
+net x-controlword-out      cia402.0.controlword                 => lcec.0.Achse_X.controlword
+net x-targetposition-out   cia402.0.drv-target-position         => lcec.0.Achse_X.target-position
+
+net x-raw-enable joint.0.amp-enable-out => cia402.0.enable
+
+# REELLE SKALIERUNG X: Millimeter * 4000.0 (2:1 Untersetzung auf 5mm Spindel)
+setp mult2.0.in1 52428.8
+net Xpos         => mult2.0.in0
+net x-puls-out   mult2.0.out => cia402.0.pos-cmd
+
+# =================================================================
+# 3. Y-ACHSE (Treiber an Position 5 / Name: Achse_Y -> cia402.1)
+# =================================================================
+net y-statusword-in        lcec.0.Achse_Y.statusword            => cia402.1.statusword
+net y-actualposition-in    lcec.0.Achse_Y.position-actual       => cia402.1.drv-actual-position
+net y-controlword-out      cia402.1.controlword                 => lcec.0.Achse_Y.controlword
+net y-targetposition-out   cia402.1.drv-target-position         => lcec.0.Achse_Y.target-position
+
+net y-raw-enable joint.1.amp-enable-out => cia402.1.enable
+
+# REELLE SKALIERUNG Y:
+setp mult2.1.in1 52428.8
+net Ypos         => mult2.1.in0
+net y-puls-out   mult2.1.out => cia402.1.pos-cmd
+
+# =================================================================
+# 4. Z-ACHSE (Treiber an Position 6 / Name: Achse_Z -> cia402.2)
+# =================================================================
+net z-statusword-in        lcec.0.Achse_Z.statusword            => cia402.2.statusword
+net z-actualposition-in    lcec.0.Achse_Z.position-actual       => cia402.2.drv-actual-position
+net z-controlword-out      cia402.2.controlword                 => lcec.0.Achse_Z.controlword
+net z-targetposition-out   cia402.2.drv-target-position         => lcec.0.Achse_Z.target-position
+
+net z-raw-enable joint.2.amp-enable-out => cia402.2.enable
+
+# REELLE SKALIERUNG Z:
+setp mult2.2.in1 52428.8
+net Zpos         => mult2.2.in0
+net z-puls-out   mult2.2.out => cia402.2.pos-cmd
+
+# =================================================================
+# 5. EINBINDUNG IN DEN ECHTZEIT-THREAD (SERVO-THREAD)
+# =================================================================
+addf lcec.read-all servo-thread
+addf cia402.0.read-all servo-thread
+addf cia402.1.read-all servo-thread
+addf cia402.2.read-all servo-thread
+
+# Neue Multiplizierer in den Takt einbinden
+addf mult2.0 servo-thread
+addf mult2.1 servo-thread
+addf mult2.2 servo-thread
+
+addf cia402.0.write-all servo-thread
+addf cia402.1.write-all servo-thread
+addf cia402.2.write-all servo-thread
+addf lcec.write-all servo-thread
+
